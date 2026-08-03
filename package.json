@@ -1,0 +1,25 @@
+{
+  "name": "repo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DavidG2026/ios-style-calculator.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/DavidG2026/ios-style-calculator/issues"
+  },
+  "homepage": "https://github.com/DavidG2026/ios-style-calculator#readme",
+  "dependencies": {
+    "@testing-library/dom": "^10.4.1",
+    "jsdom": "^29.1.1"
+  }
+}

@@ -74,14 +74,18 @@ body {
   background: #333333;
   transition: transform 0.05s ease, filter 0.05s ease;
 }
+.btn:focus-visible {
+  outline: 2px solid rgba(255,255,255,0.35);
+  outline-offset: 2px;
+}
 .btn:active {
   transform: scale(0.97);
   filter: brightness(0.9);
 }
 
 .btn.num {
-  background: #a5a5a5;
-  color: #000;
+  background: #505050;
+  color: #fff;
 }
 .btn.func {
   background: #a5a5a5;
