@@ -1,0 +1,12 @@
+{
+  "name": "ios-style-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/calculator.test.js"
+  },
+  "dependencies": {
+    "@testing-library/dom": "^10.0.0",
+    "jsdom": "^24.0.0"
+  }
+}
