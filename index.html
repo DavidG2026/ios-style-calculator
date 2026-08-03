@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iOS-style Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="calculator">
+    <div class="display">
+      <div class="expression" id="expression" aria-live="polite"></div>
+      <div class="result" id="result" aria-live="polite">0</div>
+    </div>
+    <div class="keypad">
+      <button class="btn func" data-action="clear" aria-label="Clear">AC</button>
+      <button class="btn func" data-action="sign" aria-label="Plus minus">+/-</button>
+      <button class="btn func" data-action="percent" aria-label="Percent">%</button>
+      <button class="btn op" data-action="operator" data-value="/" aria-label="Divide">÷</button>
+
+      <button class="btn num" data-action="number" data-value="7">7</button>
+      <button class="btn num" data-action="number" data-value="8">8</button>
+      <button class="btn num" data-action="number" data-value="9">9</button>
+      <button class="btn op" data-action="operator" data-value="*" aria-label="Multiply">×</button>
+
+      <button class="btn num" data-action="number" data-value="4">4</button>
+      <button class="btn num" data-action="number" data-value="5">5</button>
+      <button class="btn num" data-action="number" data-value="6">6</button>
+      <button class="btn op" data-action="operator" data-value="-" aria-label="Subtract">−</button>
+
+      <button class="btn num" data-action="number" data-value="1">1</button>
+      <button class="btn num" data-action="number" data-value="2">2</button>
+      <button class="btn num" data-action="number" data-value="3">3</button>
+      <button class="btn op" data-action="operator" data-value="+" aria-label="Add">+</button>
+
+      <button class="btn num zero" data-action="number" data-value="0">0</button>
+      <button class="btn num" data-action="decimal" data-value=".">.</button>
+      <button class="btn op" data-action="equals" aria-label="Equals">=</button>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
