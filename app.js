@@ -2,6 +2,12 @@
   const expressionEl = document.getElementById('expression');
   const resultEl = document.getElementById('result');
   const clearButton = document.querySelector('button[data-action="clear"]');
+  const historyList = document.getElementById('historyList');
+  const historyEmpty = document.getElementById('historyEmpty');
+  const historyClear = document.getElementById('historyClear');
+
+  const STORAGE_KEY = 'ios-calculator-history';
+  const MAX_HISTORY = 50;
 
   let current = '0';
   let previous = null;
@@ -10,6 +16,7 @@
   let expressionText = '';
   let lastOperand = null;
   let lastOperator = null;
+  let history = [];
 
   const formatNumber = (value) => {
     if (value === '' || value === null || Number.isNaN(value)) return '0';
@@ -27,6 +34,24 @@
       return `${formattedInt}.${decPart}`;
     }
     return number.toLocaleString('en-US');
+  };
+
+  const normalize = (value) => {
+    if (value === '' || value === null || Number.isNaN(value)) return '0';
+    const number = parseFloat(value);
+    if (!Number.isFinite(number)) return 'Error';
+    return String(parseFloat(number.toPrecision(12)));
+  };
+
+  const rawNumber = (value) => {
+    if (value === '' || value === null || Number.isNaN(value)) return '0';
+    const text = String(value);
+    if (text.includes('.')) {
+      const [intPart, decPart] = text.split('.');
+      const formattedInt = Number(intPart).toLocaleString('en-US');
+      return `${formattedInt}.${decPart}`;
+    }
+    return String(Number(value).toLocaleString('en-US'));
   };
 
   const operatorLabel = (op) => {
@@ -52,6 +77,94 @@
     const isClear = current === '0' && !previous;
     clearButton.textContent = isClear ? 'AC' : 'C';
     clearButton.setAttribute('aria-label', isClear ? 'All clear' : 'Clear entry');
+  };
+
+  const loadHistoryState = () => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) history = JSON.parse(stored);
+    } catch {
+      history = [];
+    }
+    renderHistory();
+  };
+
+  const persistHistory = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, MAX_HISTORY)));
+    } catch {
+      // ignore storage failures
+    }
+  };
+
+  const addHistoryItem = (expression, result) => {
+    const item = {
+      id: (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : undefined) ?? `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      expression,
+      result
+    };
+    history.unshift(item);
+    if (history.length > MAX_HISTORY) history.length = MAX_HISTORY;
+    persistHistory();
+    renderHistory();
+  };
+
+  const clearHistory = () => {
+    history = [];
+    persistHistory();
+    renderHistory();
+  };
+
+  const renderHistory = () => {
+    historyList.innerHTML = '';
+
+    if (!history.length) {
+      historyEmpty.hidden = false;
+      return;
+    }
+
+    historyEmpty.hidden = true;
+    history.forEach((item) => {
+      const li = document.createElement('li');
+      li.className = 'history-entry';
+      li.setAttribute('tabindex', '0');
+      li.setAttribute('role', 'button');
+      li.setAttribute('aria-label', `${item.expression} equals ${item.result}`);
+
+      const expr = document.createElement('div');
+      expr.className = 'history-expression';
+      expr.textContent = item.expression;
+
+      const res = document.createElement('div');
+      res.className = 'history-result';
+      res.textContent = `= ${item.result}`;
+
+      li.appendChild(expr);
+      li.appendChild(res);
+
+      const restore = () => restoreFromHistory(item);
+      li.addEventListener('click', restore);
+      li.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          restore();
+        }
+      });
+
+      historyList.appendChild(li);
+    });
+  };
+
+  const restoreFromHistory = (item) => {
+    current = normalize(item.result);
+    expressionText = item.expression;
+    previous = null;
+    operator = null;
+    awaitingOperand = true;
+    lastOperand = null;
+    lastOperator = null;
+    updateDisplay();
+    announce(`restored ${current}`);
   };
 
   const updateDisplay = () => {
@@ -200,20 +313,23 @@
   const equals = () => {
     if (current === 'Error') return;
 
+    let expression = expressionText;
     if (!operator) {
       if (!lastOperator || lastOperand === null) return;
       const opSymbol = operatorSymbol(lastOperator);
       const result = calculate(current, lastOperand, lastOperator);
-      expressionText = `${formatNumber(current)} ${opSymbol} ${formatNumber(lastOperand)} =`;
+      expression = `${formatNumber(current)} ${opSymbol} ${formatNumber(lastOperand)} =`;
       current = result;
       updateDisplay();
       announce(current === 'Error' ? 'error' : `${formatNumber(current)}`);
+      addHistoryItem(expression, formatNumber(current));
       return;
     }
 
     const opSymbol = operatorSymbol(operator);
     const result = calculate(previous, current, operator);
     expressionText = `${expressionText} ${formatNumber(current)} =`;
+    expression = expressionText;
     lastOperand = parseFloat(current);
     lastOperator = operator;
     current = result;
@@ -222,6 +338,7 @@
     awaitingOperand = true;
     updateDisplay();
     announce(current === 'Error' ? 'error' : `${formatNumber(current)}`);
+    addHistoryItem(expression, formatNumber(current));
   };
 
   const inputAction = (action, value) => {
@@ -293,5 +410,10 @@
     inputAction(matched.action, matched.getValue ? matched.getValue(key) : undefined);
   });
 
+  historyClear.addEventListener('click', () => {
+    clearHistory();
+  });
+
+  loadHistoryState();
   updateDisplay();
 })();
